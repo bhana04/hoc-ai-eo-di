@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7fb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌸%3C/text%3E%3C/svg%3E">
+  <title>IELTS Bloom | Hoc AI eo di</title>
+  <style>
+    :root {
+      --pink:#f43f87; --pink-soft:#ffe4ef; --ink:#422437; --muted:#8a6578;
+      --paper:#fff; --bg:#fff7fb; --line:#f5cadc;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; color:var(--ink);
+      font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%,#ffd9e9 0 3px,transparent 4px),
+        radial-gradient(circle at 88% 14%,#ffd9e9 0 4px,transparent 5px),
+        var(--bg);
+    }
+    .shell { width:min(980px,calc(100% - 28px)); margin:auto; padding:18px 0 44px }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:flex; align-items:center; gap:10px }
+    .brand-mark { width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pink-soft);font-size:24px }
+    h1,h2,h3 { color:#a92e61; line-height:1.2 }
+    h1 { margin:0; font-size:1.38rem }
+    h2 { margin-top:0 }
+    .goal { border:1px dashed var(--pink); border-radius:999px; padding:7px 12px; font-weight:800; color:#be2d68; }
+    nav { display:flex; gap:8px; overflow-x:auto; margin:16px 0; padding:4px 2px }
+    nav button,.btn {
+      border:2px solid var(--line); background:var(--paper); color:var(--ink);
+      border-radius:999px; padding:9px 14px; font:800 0.95rem inherit; cursor:pointer; white-space:nowrap;
+    }
+    nav button.active,.btn.primary { border-color:var(--pink); background:var(--pink); color:white }
+    .view { display:none }
+    .view.active { display:block }
+    .card {
+      background:var(--paper); border:1.5px solid var(--line); border-radius:22px;
+      padding:18px; margin:12px 0; box-shadow:0 7px 0 #f9d5e4;
+    }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px }
+    .muted { color:var(--muted); font-size:.92rem }
+    textarea,input,select {
+      width:100%; border:1.5px solid var(--line); border-radius:14px;
+      background:#fffafd; color:var(--ink); font:inherit; padding:11px;
+    }
+    textarea { min-height:180px; resize:vertical }
+    .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0 }
+    .timer { text-align:center }
+    #clock { font-size:clamp(4rem,16vw,7rem); font-weight:900; line-height:1; color:var(--pink); letter-spacing:2px }
+    .progress { height:14px; border-radius:999px; overflow:hidden; background:var(--pink-soft) }
+    .progress span { display:block;height:100%;width:0;background:linear-gradient(90deg,#fb8db7,var(--pink)) }
+    .option { display:block;width:100%;text-align:left;margin:7px 0;border-radius:12px }
+    .correct { border-color:#55aa78;background:#edfff4!important }
+    .wrong { border-color:#e75d79;background:#fff0f3!important }
+    .result { border-left:5px solid var(--pink); background:#fffafd; padding:12px 14px; border-radius:12px }
+    @media (max-width:600px) {
+      .goal { display:none } .shell { width:min(100% - 20px,980px) } header { align-items:flex-start }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark">🌸</span><h1>IELTS Bloom</h1></div>
+      <span class="goal">Mục tiêu 7.5 🎯</span>
+    </header>
+
+    <nav>
+      <button class="active" data-view="home">🏠 Lộ trình</button>
+      <button data-view="writing">✍️ Writing</button>
+      <button data-view="speaking">🎤 Speaking</button>
+      <button data-view="reading">📖 Reading</button>
+      <button data-view="listening">🎧 Listening</button>
+      <button data-view="timer">⏱ Đồng hồ</button>
+    </nav>
+
+    <section id="home" class="view active">
+      <div class="card">
+        <h2>Chào mừng đến với IELTS Bloom 🌷</h2>
+        <p>Trình độ 6.0 → mục tiêu <strong>7.5</strong>. Học đều mỗi ngày, luyện đủ 4 kỹ năng và theo dõi tiến bộ.</p>
+        <div class="progress"><span id="progress"></span></div>
+        <p class="muted" id="progressText">0 bài đã hoàn thành</p>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>✍️ Writing</h3><p>Luyện Task 1 và Task 2, tăng độ chính xác, mạch lạc và từ vựng học thuật.</p></article>
+        <article class="card"><h3>🎤 Speaking</h3><p>Nói theo chủ đề, ghi âm, luyện mở rộng ý bằng lý do và ví dụ.</p></article>
+        <article class="card"><h3>📖 Reading</h3><p>Phân tích True/False/Not Given, Matching và Gap Fill.</p></article>
+      </div>
+    </section>
+
+    <section id="writing" class="view">
+      <div class="card">
+        <h2>✍️ Writing practice</h2>
+        <label for="writingTask" class="muted">Đề bài</label>
+        <textarea id="writingTask">Some people believe that children should learn to cooperate and work in groups at school. Others think it is more important to develop individual skills. Discuss both views and give your opinion.</textarea>
+        <label for="writingAnswer" class="muted">Bài làm của bạn</label>
+        <textarea id="writingAnswer" placeholder="Viết ít nhất 250 từ cho Task 2..."></textarea>
+        <div class="row"><span class="muted" id="wordCount">0 từ</span><button class="btn primary" id="checkWriting">Kiểm tra sơ bộ</button></div>
+        <div id="writingResult"></div>
+      </div>
+    </section>
+
+    <section id="speaking" class="view">
+      <div class="card">
+        <h2>🎤 Speaking practice</h2>
+        <div class="row">
+          <select id="speakingPart" style="max-width:180px">
+            <option value="Part 1">Part 1</option><option value="Part 2">Part 2</option><option value="Part 3">Part 3</option>
+          </select>
+          <button class="btn" id="newQuestion">Câu hỏi mới</button>
+        </div>
+        <div class="card" id="question" style="background:#fffafd">Do you work or study? Why did you choose it?</div>
+        <div class="row"><button class="btn primary" id="record">🎙 Bắt đầu ghi âm</button><button class="btn" id="stopRecord" disabled>⏹ Dừng</button></div>
+        <p class="muted" id="recordStatus">Bạn có thể ghi âm câu trả lời bằng trình duyệt.</p>
+        <textarea id="speakingAnswer" placeholder="Hoặc gõ bản ghi câu trả lời của bạn..."></textarea>
+        <div class="row"><span class="muted" id="speakingCount">0 từ</span><button class="btn primary" id="checkSpeaking">Kiểm tra thời gian &amp; mở rộng ý</button></div>
+        <div id="speakingResult"></div>
+      </div>
+    </section>
+
+    <section id="reading" class="view">
+      <div class="card">
+        <h2>📖 Reading · The urban forest</h2>
+        <p>Cities around the world are planting trees as a response to rising temperatures. Urban forests can reduce heat, absorb rainwater and provide habitats for wildlife. However, planting the right species is essential. Fast-growing trees may need more water, while invasive species can damage local ecosystems. Many city councils now involve residents in choosing locations and caring for young trees.</p>
+        <p>Research also suggests that access to green spaces can improve mental health. People living close to parks report lower stress levels and spend more time outdoors. The greatest benefit is seen when parks are easy to reach and safe for all ages.</p>
+        <div id="readingQuiz"></div>
+      </div>
+    </section>
+
+    <section id="listening" class="view">
+      <div class="card">
+        <h2>🎧 Listening · Library registration</h2>
+        <div class="row"><button class="btn primary" id="playAudio">▶ Nghe đoạn hội thoại</button><button class="btn" id="slowAudio">🐢 Nghe chậm</button></div>
+        <p class="muted">Nội dung: một sinh viên đăng ký thư viện. Phím nghe được tạo bằng giọng đọc của trình duyệt.</p>
+        <div id="listeningQuiz"></div>
+      </div>
+    </section>
+
+    <section id="timer" class="view">
+      <div class="card timer">
+        <h2>⏱ Đồng hồ luyện thi</h2>
+        <div id="clock">40:00</div>
+        <p class="muted" id="timerLabel">Writing Task 2</p>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="startTimer">Bắt đầu</button>
+          <button class="btn" id="resetTimer">Đặt lại</button>
+        </div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" data-minutes="20">Task 1 · 20 phút</button>
+          <button class="btn" data-minutes="40">Task 2 · 40 phút</button>
+          <button class="btn" data-minutes="2">Speaking · 2 phút</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+    const storage = {
+      get(k,f){ try { return JSON.parse(localStorage.getItem(k)) ?? f } catch(e){ return f } },
+      set(k,v){ try { localStorage.setItem(k,JSON.stringify(v)) } catch(e){} }
+    };
+
+    function showView(id){
+      $$(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+      $$("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+      scrollTo({top:0,behavior:"smooth"});
+    }
+    $$("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+
+    function words(t){ return (t.trim().match(/\S+/g)||[]).length }
+    $("#writingAnswer").oninput=()=>$("#wordCount").textContent=words($("#writingAnswer").value)+" từ";
+    $("#checkWriting").onclick=()=>{
+      const n=words($("#writingAnswer").value), out=$("#writingResult");
+      if(n<30){out.innerHTML='<div class="result">Hãy viết ít nhất 30 từ để nhận phản hồi sơ bộ.</div>';return}
+      let advice=[];
+      if(n<250) advice.push(`Bạn mới dùng ${n} từ; Task 2 cần khoảng 250–280 từ.`);
+      if(!/\b(however|but|although|nevertheless)\b/i.test($("#writingAnswer").value)) advice.push("Thêm liên từ đối lập để thể hiện lập luận sâu hơn.");
+      if(!/\b(for example|for instance|such as)\b/i.test($("#writingAnswer").value)) advice.push("Thêm một ví dụ cụ thể để minh hoạ ý chính.");
+      out.innerHTML=`<div class="result"><h3>Đánh giá sơ bộ · ${n} từ</h3>${advice.length?"<ul>"+advice.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>Bài có độ dài khá tốt. Hãy kiểm tra lại tính mạch lạc, ngữ pháp và độ chính xác của ví dụ.</p>"}</div>`;
+      recordCompletion("Writing");
+    };
+
+    const questions={
+      "Part 1":["Do you work or study? Why did you choose it?","What do you usually do in your free time?","Tell me about your hometown."],
+      "Part 2":["Describe a place in your city where you like to relax. You should say where it is, what you do there and why you like it.","Describe a skill you have learned that was useful."],
+      "Part 3":["Why do some people find it difficult to learn new skills as adults?","How might technology change the way people learn in the future?"]
+    };
+    $("#speakingPart").onchange=$("#newQuestion").onclick=()=>{
+      const part=$("#speakingPart").value, list=questions[part];
+      $("#question").textContent=list[Math.floor(Math.random()*list.length)];
+    };
+    $("#speakingAnswer").oninput=()=>$("#speakingCount").textContent=words($("#speakingAnswer").value)+" từ";
+
+    let recorder, chunks=[], stream;
+    $("#record").onclick=async()=>{
+      if(!navigator.mediaDevices?.getUserMedia){$("#recordStatus").textContent="Trình duyệt không hỗ trợ ghi âm. Hãy gõ câu trả lời.";return}
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        recorder=new MediaRecorder(stream); chunks=[];
+        recorder.ondataavailable=e=>chunks.push(e.data);
+        recorder.onstop=()=>{const blob=new Blob(chunks,{type:"audio/webm"});$("#recordStatus").textContent="Đã ghi âm "+Math.round(blob.size/1024)+" KB.";stream.getTracks().forEach(t=>t.stop())};
+        recorder.start(); $("#record").disabled=true; $("#stopRecord").disabled=false; $("#recordStatus").textContent="Đang ghi âm...";
+      }catch(e){$("#recordStatus").textContent="Không thể mở micro. Hãy kiểm tra quyền truy cập."}
+    };
+    $("#stopRecord").onclick=()=>{if(recorder?.state==="recording")recorder.stop();$("#record").disabled=false;$("#stopRecord").disabled=true};
+    $("#checkSpeaking").onclick=()=>{
+      const n=words($("#speakingAnswer").value), part=$("#speakingPart").value;
+      const target=part==="Part 1"?40:part==="Part 2"?110:70;
+      let tips=[];
+      if(n<target) tips.push(`Bạn mới dùng ${n} từ; có thể cân nhắc khoảng ${target} từ cho phần này.`);
+      if(!/\b(because|so|for example|for instance)\b/i.test($("#speakingAnswer").value)) tips.push("Thêm từ nối lý do và ví dụ: because, for example.");
+      tips.push("Mở rộng ý theo công thức: Ý chính → Lý do → Ví dụ → Kết quả.");
+      $("#speakingResult").innerHTML=`<div class="result"><h3>Phản hồi sơ bộ</h3><ul>${tips.map(x=>"<li>"+x+"</li>").join("")}</ul></div>`;
+      recordCompletion("Speaking");
+    };
+
+    function quiz(container, questions){
+      $(container).innerHTML=questions.map((q,i)=>`
+        <div class="card" data-card="${i}">
+          <b>${i+1}. ${q.text}</b>
+          ${q.options.map((o,j)=>`<button class="btn option" data-q="${i}" data-a="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join("")}
+          <p class="muted" data-feedback></p>
+        </div>`).join("");
+      $(container).onclick=e=>{
+        const b=e.target.closest("button[data-q]");
+        if(!b)return;
+        const i=+b.dataset.q,j=+b.dataset.a,q=questions[i],card=b.closest("[data-card]");
+        card.querySelectorAll("button").forEach(x=>x.disabled=true);
+        card.querySelectorAll("button").forEach((x,k)=>x.classList.add(k===q.answer?"correct":""));
+        if(j!==q.answer)b.classList.add("wrong");
+        card.querySelector("[data-feedback]").textContent=(j===q.answer?"✅ Chính xác. ":"❌ Chưa đúng. ")+" "+q.feedback;
+        if(j===q.answer)recordCompletion(container==="readingQuiz"?"Reading":"Listening");
+      };
+    }
+    quiz("#readingQuiz",[
+      {text:"According to the passage, how do urban forests help cities?",options:["They replace every park","They reduce heat and absorb rainwater","They eliminate traffic"],answer:1,feedback:"Đoạn đầu nêu cả tác dụng giảm nhiệt và hấp thụ nước mưa."},
+      {text:"What can happen if a city chooses unsuitable tree species?",options:["Local ecosystems may be damaged","All parks become safe","Rainfall stops"],answer:0,feedback:"Bài nói loài xâm lấn có thể làm hỏng hệ sinh thái địa phương."},
+      {text:"When do green spaces give the greatest mental-health benefit?",options:["Only in the summer","Only in wealthy areas","When they are accessible and safe"],answer:2,feedback:"Câu cuối nêu điều kiện công viên dễ tiếp cận và an toàn."}
+    ]);
+    const libraryLines=[
+      ["A","Hello, City Library. How can I help?"],
+      ["B","I would like to join. My name is Linh Tran."],
+      ["A","The student membership is twenty-five pounds a year. It includes books and magazines."],
+      ["B","What about DVDs?"],
+      ["A","DVDs cost two pounds each and may be borrowed for one week."],
+      ["B","What time do you close on Saturdays?"],
+      ["A","We close at four on Saturdays and at eight on weekdays."]
+    ];
+    quiz("#listeningQuiz",[
+      {text:"Student membership costs:",options:["£15 a year","£25 a year","£35 a year"],answer:1,feedback:"Người nói: twenty-five pounds a year."},
+      {text:"DVDs can be borrowed for:",options:["one week","two weeks","one month"],answer:0,feedback:"Người nói: DVDs ... for one week."},
+      {text:"When does the library close on Saturdays?",options:["at 4 p.m.","at 6 p.m.","at 8 p.m."],answer:0,feedback:"Người nói: close at four on Saturdays."}
+    ]);
+    function speak(rate=1){
+      if(!("speechSynthesis" in window)){alert("Trình duyệt không hỗ trợ đọc tiếng Anh.");return}
+      speechSynthesis.cancel();
+      libraryLines.forEach(([speaker,text])=>{
+        const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=rate;u.pitch=speaker==="A"?1:1.15;
+        speechSynthesis.speak(u);
+      });
+    }
+    $("#playAudio").onclick=()=>speak(1);
+    $("#slowAudio").onclick=()=>speak(.75);
+
+    let seconds=2400, interval=null, running=false;
+    function clock(){ $("#clock").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0") }
+    function setMinutes(min,label){clearInterval(interval);running=false;seconds=min*60;$("#timerLabel").textContent=label||min+" phút";$("#startTimer").textContent="Bắt đầu";clock()}
+    $("#startTimer").onclick=()=>{
+      if(running){clearInterval(interval);running=false;$("#startTimer").textContent="Tiếp tục"}
+      else{running=true;$("#startTimer").textContent="Tạm dừng";interval=setInterval(()=>{seconds--;clock();if(seconds<=0){clearInterval(interval);running=false;$("#startTimer").textContent="Bắt đầu";$("#timerLabel").textContent="Hết giờ 🎉"}},1000)}
+    };
+    $("#resetTimer").onclick=()=>setMinutes(40,"Writing Task 2");
+    $$("[data-minutes]").forEach(b=>b.onclick=()=>setMinutes(+b.dataset.minutes,b.textContent));
+
+    function recordCompletion(name){
+      const h=storage.get("ielts-history",[]);
+      h.unshift({name,date:new Date().toLocaleDateString("vi-VN")});
+      storage.set("ielts-history",h.slice(0,20));
+      const n=new Set(h.map(x=>x.name)).size;
+      $("#progress").style.width=Math.min(100,n*25)+"%";
+      $("#progressText").textContent=h.length+" bài đã hoàn thành";
+    }
+    clock();
+    const h=storage.get("ielts-history",[]);
+    if(h.length){$("#progress").style.width=Math.min(100,new Set(h.map(x=>x.name)).size*25)+"%";$("#progressText").textContent=h.length+" bài đã hoàn thành"}
+  </script>
+</body>
+</html>
