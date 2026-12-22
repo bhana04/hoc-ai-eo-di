@@ -75,6 +75,7 @@
       <button data-view="reading">📖 Reading</button>
       <button data-view="listening">🎧 Listening</button>
       <button data-view="timer">⏱ Đồng hồ</button>
+      <button data-view="feedback">💌 Góp ý</button>
     </nav>
 
     <section id="home" class="view active">
@@ -153,6 +154,32 @@
           <button class="btn" data-minutes="40">Task 2 · 40 phút</button>
           <button class="btn" data-minutes="2">Speaking · 2 phút</button>
         </div>
+      </div>
+    </section>
+
+    <section id="feedback" class="view">
+      <div class="card">
+        <h2>💌 Góp ý cho IELTS Bloom</h2>
+        <p class="muted">Hãy cho chúng tôi biết tính năng cần thêm, bài học chưa rõ hoặc lỗi gặp phải. Góp ý sẽ được gửi công khai tới GitHub Issues.</p>
+        <div class="row">
+          <select id="feedbackType" style="max-width:220px">
+            <option value="Đề xuất tính năng">💡 Đề xuất tính năng</option>
+            <option value="Báo lỗi">🐞 Báo lỗi</option>
+            <option value="Thêm bài luyện">📚 Thêm bài luyện</option>
+            <option value="Khác">💬 Khác</option>
+          </select>
+        </div>
+        <input id="feedbackName" placeholder="Tên hiển thị (không bắt buộc)">
+        <textarea id="feedbackMessage" placeholder="Nội dung góp ý..."></textarea>
+        <div class="row">
+          <button class="btn primary" id="sendFeedback">Gửi góp ý công khai</button>
+          <a class="btn" href="https://github.com/bhana04/hoc-ai-eo-di/issues" target="_blank" rel="noopener">Xem góp ý đã gửi</a>
+        </div>
+        <div id="feedbackStatus" class="muted"></div>
+      </div>
+      <div class="card">
+        <h3>Góp ý gần đây trên thiết bị này</h3>
+        <div id="feedbackHistory" class="muted">Chưa có góp ý nào.</div>
       </div>
     </section>
   </main>
@@ -277,6 +304,49 @@
     $("#resetTimer").onclick=()=>setMinutes(40,"Writing Task 2");
     $$("[data-minutes]").forEach(b=>b.onclick=()=>setMinutes(+b.dataset.minutes,b.textContent));
 
+    function escapeHtml(value){
+      return String(value).replace(/[&<>"']/g, char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    }
+
+    function renderFeedbackHistory(){
+      const feedback=storage.get("ielts-feedback",[]);
+      $("#feedbackHistory").innerHTML=feedback.length
+        ? feedback.map(item=>`<div class="card" style="margin:8px 0;padding:12px"><b>${escapeHtml(item.type)}</b><div class="muted">${escapeHtml(item.name||"Người dùng ẩn danh")} · ${escapeHtml(item.date)}</div><div>${escapeHtml(item.message)}</div></div>`).join("")
+        : "Chưa có góp ý nào.";
+    }
+
+    $("#sendFeedback").onclick=()=>{
+      const type=$("#feedbackType").value;
+      const name=$("#feedbackName").value.trim();
+      const message=$("#feedbackMessage").value.trim();
+      if(message.length<10){
+        $("#feedbackStatus").textContent="Hãy nhập ít nhất 10 ký tự để gửi góp ý.";
+        return;
+      }
+      const date=new Date().toLocaleString("vi-VN");
+      const feedback=storage.get("ielts-feedback",[]);
+      feedback.unshift({type,name,message,date});
+      storage.set("ielts-feedback",feedback.slice(0,20));
+      renderFeedbackHistory();
+
+      const title=`[${type}] ${message.slice(0,60).replace(/\s+/g," ").trim()}`;
+      const body=[
+        "## Nội dung góp ý",
+        message,
+        "",
+        "## Thông tin",
+        `- Loại: ${type}`,
+        `- Tên hiển thị: ${name||"Người dùng ẩn danh"}`,
+        `- Gửi lúc: ${date}`,
+        "",
+        "_Góp ý gửi từ IELTS Bloom_"
+      ].join("\n");
+      const issueUrl=`https://github.com/bhana04/hoc-ai-eo-di/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      $("#feedbackStatus").textContent="Đã lưu góp ý trên thiết bị. Mở GitHub để công khai góp ý...";
+      $("#feedbackMessage").value="";
+      window.open(issueUrl,"_blank","noopener");
+    };
+
     function recordCompletion(name){
       const h=storage.get("ielts-history",[]);
       h.unshift({name,date:new Date().toLocaleDateString("vi-VN")});
@@ -286,6 +356,7 @@
       $("#progressText").textContent=h.length+" bài đã hoàn thành";
     }
     clock();
+    renderFeedbackHistory();
     const h=storage.get("ielts-history",[]);
     if(h.length){$("#progress").style.width=Math.min(100,new Set(h.map(x=>x.name)).size*25)+"%";$("#progressText").textContent=h.length+" bài đã hoàn thành"}
   </script>
